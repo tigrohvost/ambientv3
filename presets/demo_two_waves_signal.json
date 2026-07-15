@@ -1,0 +1,47 @@
+{
+  "schema_version": 2,
+  "seed": 774031,
+  "title": "Signal Tides",
+  "editorial_note": "Две разные ритмические волны: первая собранная, вторая распадается на дальние сигналы.",
+  "duration_s": 180,
+  "profile": "cosmic_pulse",
+  "bpm": 76,
+  "root_midi": 43,
+  "mode": "aeolian",
+  "creative_direction": {
+    "form": "two_waves",
+    "character": ["nocturnal", "restless", "mysterious"],
+    "melodic_presence": 0.43,
+    "continuity": 0.69,
+    "surprise": 0.30,
+    "signature_event": "pulse_dissolve"
+  },
+  "sections": [
+    {"id":"dark_entry","role":"emergence","weight":0.14,"energy":0.14,"brightness":0.22,"motion":0.18,"space":0.91,"focus":"drone","melody_action":"absent","pulse_action":"absent","harmony_action":"hold","percussion_action":"absent"},
+    {"id":"first_tide","role":"establish","weight":0.22,"energy":0.58,"brightness":0.36,"motion":0.55,"space":0.69,"focus":"pulse","melody_action":"hint","pulse_action":"base","harmony_action":"color","percussion_action":"soft"},
+    {"id":"signal_gap","role":"suspension","weight":0.18,"energy":0.19,"brightness":0.28,"motion":0.16,"space":0.96,"focus":"texture","melody_action":"absent","pulse_action":"sparse","harmony_action":"slow","percussion_action":"absent"},
+    {"id":"second_tide","role":"reveal","weight":0.29,"energy":0.68,"brightness":0.49,"motion":0.63,"space":0.74,"focus":"melody","melody_action":"full","pulse_action":"mutated","harmony_action":"depart","percussion_action":"soft"},
+    {"id":"signal_dissolve","role":"dissolve","weight":0.17,"energy":0.21,"brightness":0.44,"motion":0.31,"space":0.94,"focus":"balanced","melody_action":"echo","pulse_action":"dissolve","harmony_action":"return","percussion_action":"fade"}
+  ],
+  "harmony": {
+    "route": ["home", "color", "suspend", "away", "float", "return"],
+    "chord_palette": ["open_fifth", "sus4", "open_seventh", "omit_third"],
+    "pedal_policy": "wandering",
+    "cadence": "home",
+    "harmonic_motion": 0.52,
+    "color_note_probability": 0.07,
+    "voicing_spread": 0.66
+  },
+  "motif": {
+    "scale_steps": [0, 3, 1, 4, 2, 5],
+    "durations_beats": [1.0, 0.5, 1.5, 0.5, 2.0, 3.0],
+    "register": "mid",
+    "character": "distant",
+    "recurrence": 0.54,
+    "transformations": ["fragment", "diatonic_transpose", "contour_inversion", "answer_phrase"],
+    "harmonic_anchor": "floating"
+  },
+  "rhythm": {"pulse_family":"euclidean_5_13","cycle_steps":13,"active_steps":5,"step_division":"eighth","mutation_rate":0.24,"humanize_ms":19,"accent_rotation":true,"swing":0.05},
+  "palette": {"family":"distant_signal","variation":3,"role_overrides":{"melody":"resonant_air_tone"}},
+  "master": {"target_lufs":-18.0,"true_peak_dbtp":-1.5,"target_lra_lu":10.0}
+}

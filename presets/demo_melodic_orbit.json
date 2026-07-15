@@ -1,0 +1,47 @@
+{
+  "schema_version": 2,
+  "seed": 5812,
+  "title": "Quiet Meridian",
+  "editorial_note": "Воздушная тема постепенно проявляется, уходит и возвращается в расширенном виде.",
+  "duration_s": 180,
+  "profile": "cosmic_pulse",
+  "bpm": 72,
+  "root_midi": 50,
+  "mode": "dorian",
+  "creative_direction": {
+    "form": "orbit_return",
+    "character": ["weightless", "wistful", "luminous"],
+    "melodic_presence": 0.58,
+    "continuity": 0.82,
+    "surprise": 0.24,
+    "signature_event": "motif_reveal"
+  },
+  "sections": [
+    {"id":"emergence","role":"emergence","weight":0.16,"energy":0.12,"brightness":0.20,"motion":0.14,"space":0.90,"focus":"drone","melody_action":"absent","pulse_action":"absent","harmony_action":"hold","percussion_action":"absent"},
+    {"id":"establish","role":"establish","weight":0.22,"energy":0.31,"brightness":0.34,"motion":0.26,"space":0.80,"focus":"pad","melody_action":"fragment_head","pulse_action":"sparse","harmony_action":"slow","percussion_action":"rare"},
+    {"id":"wander","role":"wander","weight":0.23,"energy":0.47,"brightness":0.41,"motion":0.48,"space":0.73,"focus":"pulse","melody_action":"answer","pulse_action":"asymmetric","harmony_action":"depart","percussion_action":"soft"},
+    {"id":"reveal","role":"reveal","weight":0.22,"energy":0.66,"brightness":0.57,"motion":0.39,"space":0.78,"focus":"melody","melody_action":"full","pulse_action":"broken_arpeggio","harmony_action":"color","percussion_action":"soft"},
+    {"id":"return","role":"return","weight":0.17,"energy":0.25,"brightness":0.38,"motion":0.19,"space":0.92,"focus":"balanced","melody_action":"augmented","pulse_action":"fade","harmony_action":"return","percussion_action":"fade"}
+  ],
+  "harmony": {
+    "route": ["home", "float", "color", "away", "suspend", "return", "open_end"],
+    "chord_palette": ["sus2", "add9", "quartal", "minor6"],
+    "pedal_policy": "mostly_tonic",
+    "cadence": "open",
+    "harmonic_motion": 0.34,
+    "color_note_probability": 0.05,
+    "voicing_spread": 0.78
+  },
+  "motif": {
+    "scale_steps": [0, 2, 4, 3, 1],
+    "durations_beats": [1.5, 0.5, 1.0, 2.0, 3.0],
+    "register": "upper_mid",
+    "character": "breathing",
+    "recurrence": 0.68,
+    "transformations": ["fragment", "answer_phrase", "diatonic_transpose", "augmentation"],
+    "harmonic_anchor": "chord_tones"
+  },
+  "rhythm": {"pulse_family":"asymmetric_7","cycle_steps":7,"active_steps":3,"step_division":"eighth","mutation_rate":0.18,"humanize_ms":24,"accent_rotation":true,"swing":0.03},
+  "palette": {"family":"warm_glass","variation":2,"role_overrides":{"melody":"breathy_low_index_fm","texture":"filtered_air"}},
+  "master": {"target_lufs":-18.0,"true_peak_dbtp":-1.5,"target_lra_lu":11.0}
+}

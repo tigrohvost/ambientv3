@@ -1,0 +1,7 @@
+.git
+.venv
+var
+demo_tracks
+__pycache__
+*.pyc
+

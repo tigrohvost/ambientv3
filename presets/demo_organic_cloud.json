@@ -1,0 +1,38 @@
+{
+  "schema_version": 2,
+  "seed": 90217,
+  "title": "Breathing Canopy",
+  "editorial_note": "Почти beatless гармоническое облако с отдельным раскрытием шумового пространства.",
+  "duration_s": 180,
+  "profile": "organic_space",
+  "bpm": 61,
+  "root_midi": 45,
+  "mode": "lydian",
+  "creative_direction": {
+    "form": "harmonic_cloud",
+    "character": ["earthy", "distant", "serene"],
+    "melodic_presence": 0.08,
+    "continuity": 0.90,
+    "surprise": 0.18,
+    "signature_event": "texture_exposure"
+  },
+  "sections": [
+    {"id":"air_entry","role":"emergence","weight":0.18,"energy":0.13,"brightness":0.46,"motion":0.10,"space":0.94,"focus":"texture","melody_action":"absent","pulse_action":"absent","harmony_action":"slow","percussion_action":"absent"},
+    {"id":"mineral_field","role":"establish","weight":0.22,"energy":0.28,"brightness":0.58,"motion":0.19,"space":0.84,"focus":"pad","melody_action":"absent","pulse_action":"absent","harmony_action":"color","percussion_action":"rare"},
+    {"id":"open_breath","role":"suspension","weight":0.25,"energy":0.12,"brightness":0.31,"motion":0.07,"space":0.98,"focus":"texture","melody_action":"absent","pulse_action":"absent","harmony_action":"hold","percussion_action":"absent"},
+    {"id":"high_cloud","role":"wander","weight":0.22,"energy":0.34,"brightness":0.63,"motion":0.25,"space":0.88,"focus":"pad","melody_action":"absent","pulse_action":"absent","harmony_action":"depart","percussion_action":"rare"},
+    {"id":"air_coda","role":"coda","weight":0.13,"energy":0.17,"brightness":0.39,"motion":0.09,"space":0.97,"focus":"drone","melody_action":"absent","pulse_action":"absent","harmony_action":"open","percussion_action":"absent"}
+  ],
+  "harmony": {
+    "route": ["float", "suspend", "color", "away", "float", "open_end"],
+    "chord_palette": ["dyad_pedal", "quartal", "cluster_high", "omit_third"],
+    "pedal_policy": "sectional",
+    "cadence": "fade_unresolved",
+    "harmonic_motion": 0.16,
+    "color_note_probability": 0.02,
+    "voicing_spread": 0.93
+  },
+  "rhythm": {"pulse_family":"none","cycle_steps":1,"active_steps":0,"step_division":"quarter","mutation_rate":0.0,"humanize_ms":32,"accent_rotation":false,"swing":0.0},
+  "palette": {"family":"breathing_air","variation":1,"role_overrides":{"pad":"glass_fog"}},
+  "master": {"target_lufs":-19.0,"true_peak_dbtp":-1.5,"target_lra_lu":12.0}
+}

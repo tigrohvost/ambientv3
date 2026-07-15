@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ambientgen:composition:v1",
+  "title": "AmbientGen Composition v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version","seed","duration_s","profile","bpm","root_midi","mode","controls","master"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "seed": {"type":"integer","minimum":0,"maximum":2147483647},
+    "title": {"type":"string","minLength":1,"maxLength":80},
+    "duration_s": {"type":"integer","minimum":30,"maximum":600},
+    "profile": {"enum":["cosmic_pulse","organic_space"]},
+    "bpm": {"type":"integer","minimum":56,"maximum":84},
+    "root_midi": {"type":"integer","minimum":36,"maximum":59},
+    "mode": {"enum":["dorian","aeolian","lydian"]},
+    "controls": {
+      "type":"object",
+      "additionalProperties":false,
+      "required":["density","brightness","motion","pulse","percussion","space"],
+      "properties":{
+        "density":{"type":"number","minimum":0,"maximum":1},
+        "brightness":{"type":"number","minimum":0,"maximum":1},
+        "motion":{"type":"number","minimum":0,"maximum":1},
+        "pulse":{"type":"number","minimum":0,"maximum":1},
+        "percussion":{"type":"number","minimum":0,"maximum":1},
+        "space":{"type":"number","minimum":0,"maximum":1}
+      }
+    },
+    "master": {
+      "type":"object",
+      "additionalProperties":false,
+      "required":["target_lufs","true_peak_dbtp","target_lra_lu"],
+      "properties":{
+        "target_lufs":{"type":"number","minimum":-22,"maximum":-14},
+        "true_peak_dbtp":{"type":"number","minimum":-3,"maximum":-1},
+        "target_lra_lu":{"type":"number","minimum":7,"maximum":20}
+      }
+    }
+  }
+}

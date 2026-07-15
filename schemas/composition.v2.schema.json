@@ -1,0 +1,621 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ambientgen:composition:v2",
+  "title": "AmbientGen Composition v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "seed",
+    "duration_s",
+    "profile",
+    "bpm",
+    "root_midi",
+    "mode",
+    "creative_direction",
+    "sections",
+    "harmony",
+    "rhythm",
+    "palette",
+    "master"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 2
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2147483647
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "editorial_note": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240
+    },
+    "duration_s": {
+      "type": "integer",
+      "minimum": 30,
+      "maximum": 600
+    },
+    "profile": {
+      "enum": [
+        "cosmic_pulse",
+        "organic_space"
+      ]
+    },
+    "bpm": {
+      "type": "integer",
+      "minimum": 56,
+      "maximum": 84
+    },
+    "root_midi": {
+      "type": "integer",
+      "minimum": 36,
+      "maximum": 59
+    },
+    "mode": {
+      "enum": [
+        "dorian",
+        "aeolian",
+        "lydian"
+      ]
+    },
+    "creative_direction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "form",
+        "character",
+        "melodic_presence",
+        "continuity",
+        "surprise",
+        "signature_event"
+      ],
+      "properties": {
+        "form": {
+          "enum": [
+            "slow_bloom",
+            "orbit_return",
+            "two_waves",
+            "drift_interrupt",
+            "theme_and_echo",
+            "through_composed",
+            "harmonic_cloud"
+          ]
+        },
+        "character": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "weightless",
+              "wistful",
+              "luminous",
+              "earthy",
+              "mysterious",
+              "serene",
+              "distant",
+              "restless",
+              "tender",
+              "austere",
+              "nocturnal",
+              "expansive"
+            ]
+          }
+        },
+        "melodic_presence": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 0.85
+        },
+        "continuity": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 0.95
+        },
+        "surprise": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 0.45
+        },
+        "signature_event": {
+          "enum": [
+            "none",
+            "harmonic_freeze",
+            "near_silence",
+            "register_lift",
+            "pulse_dissolve",
+            "motif_reveal",
+            "modal_color",
+            "drone_change",
+            "false_return",
+            "space_bloom",
+            "texture_exposure"
+          ]
+        }
+      }
+    },
+    "sections": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 7,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "role",
+          "weight",
+          "energy",
+          "brightness",
+          "motion",
+          "space",
+          "focus",
+          "melody_action",
+          "pulse_action",
+          "harmony_action",
+          "percussion_action"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,23}$"
+          },
+          "role": {
+            "enum": [
+              "emergence",
+              "establish",
+              "wander",
+              "suspension",
+              "reveal",
+              "return",
+              "dissolve",
+              "coda"
+            ]
+          },
+          "weight": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 0.45
+          },
+          "energy": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 0.85
+          },
+          "brightness": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 0.85
+          },
+          "motion": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 0.8
+          },
+          "space": {
+            "type": "number",
+            "minimum": 0.4,
+            "maximum": 1.0
+          },
+          "focus": {
+            "enum": [
+              "drone",
+              "pad",
+              "pulse",
+              "melody",
+              "texture",
+              "balanced"
+            ]
+          },
+          "melody_action": {
+            "enum": [
+              "absent",
+              "hint",
+              "fragment_head",
+              "fragment_tail",
+              "answer",
+              "full",
+              "transposed",
+              "augmented",
+              "diminished",
+              "echo"
+            ]
+          },
+          "pulse_action": {
+            "enum": [
+              "absent",
+              "sparse",
+              "base",
+              "mutated",
+              "asymmetric",
+              "broken_arpeggio",
+              "dissolve",
+              "fade"
+            ]
+          },
+          "harmony_action": {
+            "enum": [
+              "hold",
+              "slow",
+              "normal",
+              "color",
+              "depart",
+              "return",
+              "open"
+            ]
+          },
+          "percussion_action": {
+            "enum": [
+              "absent",
+              "rare",
+              "soft",
+              "fade"
+            ]
+          }
+        }
+      }
+    },
+    "harmony": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "route",
+        "chord_palette",
+        "pedal_policy",
+        "cadence",
+        "harmonic_motion",
+        "color_note_probability",
+        "voicing_spread"
+      ],
+      "properties": {
+        "route": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 8,
+          "items": {
+            "enum": [
+              "home",
+              "float",
+              "color",
+              "away",
+              "suspend",
+              "return",
+              "open_end"
+            ]
+          }
+        },
+        "chord_palette": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 5,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "open_fifth",
+              "sus2",
+              "sus4",
+              "add9",
+              "quartal",
+              "minor6",
+              "open_seventh",
+              "dyad_pedal",
+              "cluster_high",
+              "omit_third"
+            ]
+          }
+        },
+        "pedal_policy": {
+          "enum": [
+            "tonic",
+            "mostly_tonic",
+            "sectional",
+            "wandering",
+            "none"
+          ]
+        },
+        "cadence": {
+          "enum": [
+            "open",
+            "home",
+            "suspended",
+            "fade_unresolved"
+          ]
+        },
+        "harmonic_motion": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 0.75
+        },
+        "color_note_probability": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 0.12
+        },
+        "voicing_spread": {
+          "type": "number",
+          "minimum": 0.3,
+          "maximum": 1.0
+        }
+      }
+    },
+    "motif": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scale_steps",
+        "durations_beats",
+        "register",
+        "character",
+        "recurrence",
+        "transformations",
+        "harmonic_anchor"
+      ],
+      "properties": {
+        "scale_steps": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 7,
+          "items": {
+            "type": "integer",
+            "minimum": -7,
+            "maximum": 14
+          }
+        },
+        "durations_beats": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 7,
+          "items": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 8.0,
+            "multipleOf": 0.25
+          }
+        },
+        "register": {
+          "enum": [
+            "low_mid",
+            "mid",
+            "upper_mid",
+            "high"
+          ]
+        },
+        "character": {
+          "enum": [
+            "breathing",
+            "bell_like",
+            "vocal_soft",
+            "fragile",
+            "round",
+            "distant"
+          ]
+        },
+        "recurrence": {
+          "type": "number",
+          "minimum": 0.3,
+          "maximum": 0.9
+        },
+        "transformations": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "exact",
+              "fragment",
+              "diatonic_transpose",
+              "augmentation",
+              "diminution",
+              "contour_inversion",
+              "answer_phrase",
+              "register_shift",
+              "ornament"
+            ]
+          }
+        },
+        "harmonic_anchor": {
+          "enum": [
+            "chord_tones",
+            "tonic_gravity",
+            "floating"
+          ]
+        }
+      }
+    },
+    "rhythm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pulse_family",
+        "step_division",
+        "mutation_rate",
+        "humanize_ms",
+        "accent_rotation",
+        "swing"
+      ],
+      "properties": {
+        "pulse_family": {
+          "enum": [
+            "none",
+            "sparse_8",
+            "euclidean_3_8",
+            "euclidean_5_13",
+            "asymmetric_7",
+            "broken_arpeggio",
+            "long_short_cycle",
+            "offbeat_echo",
+            "free_low_trigger"
+          ]
+        },
+        "cycle_steps": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+        },
+        "active_steps": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12
+        },
+        "step_division": {
+          "enum": [
+            "half",
+            "quarter",
+            "eighth",
+            "dotted_eighth"
+          ]
+        },
+        "mutation_rate": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 0.35
+        },
+        "humanize_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 45
+        },
+        "accent_rotation": {
+          "type": "boolean"
+        },
+        "swing": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 0.12
+        }
+      }
+    },
+    "palette": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "family",
+        "variation"
+      ],
+      "properties": {
+        "family": {
+          "enum": [
+            "warm_glass",
+            "dark_orbit",
+            "breathing_air",
+            "soft_mineral",
+            "distant_signal",
+            "deep_organic"
+          ]
+        },
+        "variation": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "role_overrides": {
+          "type": "object",
+          "additionalProperties": false,
+          "maxProperties": 2,
+          "properties": {
+            "drone": {
+              "enum": [
+                "hollow_fifth",
+                "deep_sine_bloom",
+                "soft_detuned_reed",
+                "dark_pulse_bed",
+                "subharmonic_air"
+              ]
+            },
+            "pad": {
+              "enum": [
+                "slow_triangle_cloud",
+                "soft_saw_veil",
+                "quartal_breath",
+                "glass_fog",
+                "mineral_cluster",
+                "distant_strings",
+                "dark_resonant_pad"
+              ]
+            },
+            "pulse": {
+              "enum": [
+                "muted_round_sequence",
+                "soft_pluck",
+                "filtered_tone",
+                "hollow_clickless_pulse",
+                "subdued_fm_pulse"
+              ]
+            },
+            "melody": {
+              "enum": [
+                "breathy_low_index_fm",
+                "soft_triangle_lead",
+                "sine_breath",
+                "muted_square_triangle",
+                "inharmonic_soft_dual",
+                "resonant_air_tone"
+              ]
+            },
+            "shimmer": {
+              "enum": [
+                "soft_glass_partial",
+                "distant_bell",
+                "air_chime",
+                "dim_fm_star"
+              ]
+            },
+            "texture": {
+              "enum": [
+                "filtered_air",
+                "slow_pink_breath",
+                "distant_static",
+                "soft_granular_like_noise",
+                "dark_room_tone"
+              ]
+            },
+            "percussion": {
+              "enum": [
+                "soft_thump",
+                "rounded_sub_drop",
+                "air_tick",
+                "muted_wood_noise"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "master": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target_lufs",
+        "true_peak_dbtp",
+        "target_lra_lu"
+      ],
+      "properties": {
+        "target_lufs": {
+          "type": "number",
+          "minimum": -22.0,
+          "maximum": -14.0
+        },
+        "true_peak_dbtp": {
+          "type": "number",
+          "minimum": -3.0,
+          "maximum": -1.0
+        },
+        "target_lra_lu": {
+          "type": "number",
+          "minimum": 7.0,
+          "maximum": 20.0
+        }
+      }
+    }
+  }
+}

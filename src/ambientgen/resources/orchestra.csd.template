@@ -1,0 +1,359 @@
+<CsoundSynthesizer>
+<CsOptions>
+-d -m0
+</CsOptions>
+<CsInstruments>
+sr = 48000
+ksmps = 64
+nchnls = 2
+0dbfs = 1
+giTrackDuration = __TRACK_DURATION__
+
+giSine ftgen 1, 0, 16384, 10, 1
+giTri ftgen 2, 0, 16384, 10, 1, 0, -0.111111, 0, 0.04, 0, -0.020408, 0, 0.012346
+giSoftSaw ftgen 3, 0, 16384, 10, 1, 0.35, 0.18, 0.10, 0.06, 0.035, 0.02
+giHollow ftgen 4, 0, 16384, 10, 1, 0, 0.23, 0, 0.08
+
+gaDryL init 0
+gaDryR init 0
+gaRevL init 0
+gaRevR init 0
+gaDelayL init 0
+gaDelayR init 0
+
+instr 1
+  seed __CSOUND_SEED__
+endin
+
+instr 10
+  iAmp = p4
+  iFreq = p5
+  iPan = p6
+  iBright = p7
+  iRev = p8
+  iVar = p9
+  iAtk = max(0.01, min(p10, p3 * 0.42))
+  iRel = max(0.01, min(p11, p3 * 0.42))
+  iVariation = p12
+  iSus = max(0.01, p3 - iAtk - iRel)
+  kEnv linseg 0, iAtk, 1, iSus, 1, iRel, 0
+  kDrift oscili 0.012 + iVariation * 0.002, 0.021 + iVariation * 0.003, giSine
+  if iVar == 0 then
+    a1 oscili 0.52, iFreq * (1 + kDrift), giHollow
+    a2 oscili 0.30, iFreq * 1.501, giSine
+    aSig = a1 + a2
+  elseif iVar == 1 then
+    a1 oscili 0.68, iFreq * (1 + kDrift), giSine
+    a2 oscili 0.22, iFreq * 0.5, giSine
+    aSig = a1 + a2
+  elseif iVar == 2 then
+    a1 oscili 0.58, iFreq * (1 + kDrift), giTri
+    a2 oscili 0.24, iFreq * 1.003, giSine
+    aSig = a1 + a2
+  elseif iVar == 3 then
+    a1 oscili 0.48, iFreq, giSoftSaw
+    a2 oscili 0.30, iFreq * 0.501, giSine
+    aSig = a1 + a2
+  else
+    aNoise pinkish 0.12
+    aAir butlp aNoise, 500 + iBright * 900
+    aTone oscili 0.70, iFreq, giSine
+    aSig = aTone + aAir
+  endif
+  kCut oscili 80 + 120 * iBright, 0.013 + iVariation * 0.002, giSine
+  aSig butlp aSig, 340 + iBright * 1250 + kCut
+  aSig = aSig * iAmp * kEnv
+  aL, aR pan2 aSig, iPan
+  gaDryL = gaDryL + aL * (1 - iRev * 0.55)
+  gaDryR = gaDryR + aR * (1 - iRev * 0.55)
+  gaRevL = gaRevL + aL * iRev
+  gaRevR = gaRevR + aR * iRev
+endin
+
+instr 20
+  iAmp = p4
+  iFreq = p5
+  iPan = p6
+  iCut = p7
+  iRev = p8
+  iDelay = p9
+  iAtk = max(0.01, min(p10, p3 * 0.42))
+  iRel = max(0.01, min(p11, p3 * 0.42))
+  iVar = p12
+  iVariation = p13
+  iSus = max(0.01, p3 - iAtk - iRel)
+  kEnv linseg 0, iAtk, 1, iSus, 1, iRel, 0
+  kDrift oscili 0.002 + iVariation * 0.0004, 0.027 + iVariation * 0.004, giSine
+  if iVar == 0 then
+    a1 oscili 0.50, iFreq * (1 + kDrift), giTri
+    a2 oscili 0.25, iFreq * 0.997, giSine
+    a3 oscili 0.18, iFreq * 2.001, giSine
+  elseif iVar == 1 then
+    a1 oscili 0.50, iFreq * (1 + kDrift), giSoftSaw
+    a2 oscili 0.24, iFreq * 1.004, giTri
+    a3 oscili 0.12, iFreq * 0.5, giSine
+  elseif iVar == 2 then
+    a1 oscili 0.55, iFreq, giHollow
+    a2 oscili 0.20, iFreq * 1.5, giSine
+    aNoise pinkish 0.08
+    a3 butlp aNoise, iCut * 0.7
+  elseif iVar == 3 then
+    a1 oscili 0.42, iFreq * (1 + kDrift), giSine
+    a2 oscili 0.29, iFreq * 2.002, giSine
+    a3 oscili 0.14, iFreq * 3.003, giSine
+  elseif iVar == 4 then
+    a1 oscili 0.46, iFreq, giHollow
+    a2 oscili 0.24, iFreq * 1.414, giSine
+    a3 oscili 0.15, iFreq * 2.24, giSine
+  elseif iVar == 5 then
+    a1 oscili 0.50, iFreq * 0.999, giTri
+    a2 oscili 0.23, iFreq * 1.006, giTri
+    a3 oscili 0.12, iFreq * 0.5, giSine
+  else
+    a1 oscili 0.52, iFreq, giSoftSaw
+    a2 oscili 0.20, iFreq * 0.501, giSine
+    a3 oscili 0.13, iFreq * 1.498, giHollow
+  endif
+  kFilter oscili iCut * 0.08, 0.018 + iVariation * 0.003, giSine
+  aSig butlp a1 + a2 + a3, max(260, iCut + kFilter)
+  aSig = aSig * iAmp * kEnv
+  aL, aR pan2 aSig, iPan
+  gaDryL = gaDryL + aL * (1 - iRev * 0.58)
+  gaDryR = gaDryR + aR * (1 - iRev * 0.58)
+  gaRevL = gaRevL + aL * iRev
+  gaRevR = gaRevR + aR * iRev
+  gaDelayL = gaDelayL + aL * iDelay
+  gaDelayR = gaDelayR + aR * iDelay
+endin
+
+instr 30
+  iAmp = p4
+  iFreq = p5
+  iPan = p6
+  iCut = p7
+  iRev = p8
+  iDelay = p9
+  iVar = p10
+  iVariation = p11
+  iAtk = min(0.05 + 0.012 * iVariation, p3 * 0.25)
+  iRel = min(0.20 + 0.04 * iVariation, p3 * 0.48)
+  iSus = max(0.01, p3 - iAtk - iRel)
+  kEnv linseg 0, iAtk, 1, iSus, 0.68, iRel, 0
+  if iVar == 0 then
+    aSig oscili 0.76, iFreq, giTri
+  elseif iVar == 1 then
+    aSig oscili 0.72, iFreq, giSoftSaw
+  elseif iVar == 2 then
+    a1 oscili 0.68, iFreq, giSine
+    a2 oscili 0.18, iFreq * 2, giSine
+    aSig = a1 + a2
+  elseif iVar == 3 then
+    a1 oscili 0.62, iFreq, giHollow
+    a2 oscili 0.15, iFreq * 1.5, giSine
+    aSig = a1 + a2
+  else
+    aSig foscil 0.66, iFreq, 1, 1.5, 0.35 + iVariation * 0.08, giSine
+  endif
+  aSig butlp aSig, max(250, iCut)
+  aSig = aSig * iAmp * kEnv
+  aL, aR pan2 aSig, iPan
+  gaDryL = gaDryL + aL * 0.72
+  gaDryR = gaDryR + aR * 0.72
+  gaRevL = gaRevL + aL * iRev
+  gaRevR = gaRevR + aR * iRev
+  gaDelayL = gaDelayL + aL * iDelay
+  gaDelayR = gaDelayR + aR * iDelay
+endin
+
+instr 35
+  iAmp = p4
+  iFreq = p5
+  iPan = p6
+  iVar = p7
+  iBright = p8
+  iVibDepth = p9
+  iVibRate = p10
+  iBreath = p11
+  iRev = p12
+  iDelay = p13
+  iAtk = max(0.01, min(p14, p3 * 0.42))
+  iRel = max(0.01, min(p15, p3 * 0.42))
+  iVariation = p16
+  iSus = max(0.01, p3 - iAtk - iRel)
+  kEnv linseg 0, iAtk, 1, iSus, 0.88, iRel, 0
+  kVib oscili iVibDepth / 1200, iVibRate, giSine
+  kFreq = iFreq * exp(log(2) * kVib)
+  if iVar == 0 then
+    aTone foscil 0.70, kFreq, 1, 1.501, 0.35 + iBright * 0.65, giSine
+    aNoise pinkish iBreath
+    aAir butbp aNoise, min(6200, 1200 + iBright * 3200), 600 + iBright * 900
+    aSig = aTone + aAir
+  elseif iVar == 1 then
+    a1 oscili 0.60, kFreq, giTri
+    a2 oscili 0.22, kFreq * 2.001, giSine
+    aSig = a1 + a2
+  elseif iVar == 2 then
+    aTone oscili 0.73, kFreq, giSine
+    aNoise pinkish iBreath * 1.2
+    aAir butlp aNoise, 900 + iBright * 2600
+    aSig = aTone + aAir
+  elseif iVar == 3 then
+    a1 oscili 0.47, kFreq, giSoftSaw
+    a2 oscili 0.36, kFreq, giTri
+    aSig = a1 + a2
+  elseif iVar == 4 then
+    a1 oscili 0.58, kFreq, giSine
+    a2 oscili 0.26, kFreq * (1.407 + iVariation * 0.011), giSine
+    aSig = a1 + a2
+  else
+    aNoise pinkish 0.42
+    aAir butbp aNoise, kFreq, max(100, kFreq * 0.20)
+    aTone oscili 0.50, kFreq, giSine
+    aSig = aTone + aAir
+  endif
+  aSig butlp aSig, min(9000, 1700 + iBright * 5800)
+  aSig = aSig * iAmp * kEnv
+  aL, aR pan2 aSig, iPan
+  gaDryL = gaDryL + aL * (1 - iRev * 0.55)
+  gaDryR = gaDryR + aR * (1 - iRev * 0.55)
+  gaRevL = gaRevL + aL * iRev
+  gaRevR = gaRevR + aR * iRev
+  gaDelayL = gaDelayL + aL * iDelay
+  gaDelayR = gaDelayR + aR * iDelay
+endin
+
+instr 40
+  iAmp = p4
+  iFreq = p5
+  iPan = p6
+  iIndex = p7
+  iRev = p8
+  iDelay = p9
+  iAtk = max(0.01, min(p10, p3 * 0.40))
+  iRel = max(0.01, min(p11, p3 * 0.50))
+  iVar = p12
+  iVariation = p13
+  iSus = max(0.01, p3 - iAtk - iRel)
+  kEnv linseg 0, iAtk, 1, iSus, 0.72, iRel, 0
+  if iVar == 0 then
+    aSig foscil 0.64, iFreq, 1, 1.501, iIndex, giSine
+  elseif iVar == 1 then
+    a1 oscili 0.52, iFreq, giSine
+    a2 oscili 0.25, iFreq * 2.74, giSine
+    aSig = a1 + a2
+  elseif iVar == 2 then
+    a1 oscili 0.52, iFreq, giHollow
+    aNoise pinkish 0.11
+    a2 butbp aNoise, iFreq * 1.5, max(150, iFreq * 0.18)
+    aSig = a1 + a2
+  else
+    aSig foscil 0.58, iFreq, 1, 2.003, iIndex * 0.70, giSine
+  endif
+  aSig butlp aSig, min(9500, iFreq * (2.2 + iVariation * 0.2))
+  aSig = aSig * iAmp * kEnv
+  aL, aR pan2 aSig, iPan
+  gaDryL = gaDryL + aL * 0.42
+  gaDryR = gaDryR + aR * 0.42
+  gaRevL = gaRevL + aL * iRev
+  gaRevR = gaRevR + aR * iRev
+  gaDelayL = gaDelayL + aL * iDelay
+  gaDelayR = gaDelayR + aR * iDelay
+endin
+
+instr 50
+  iAmp = p4
+  iVar = p5
+  iPan = p6
+  iRev = p7
+  iVariation = p8
+  if iVar == 0 || iVar == 1 then
+    kFreq expseg 82 + iVariation * 5, max(0.03, p3 * 0.35), 46, max(0.03, p3 * 0.65), 38
+    aTone oscili 0.78, kFreq, giSine
+    aNoise rand 0.12
+    aNoise butlp aNoise, 180
+    kEnv expseg 1, max(0.03, p3), 0.001
+    aSig = (aTone + aNoise) * kEnv
+  else
+    aNoise rand 0.55
+    iCenter = 1100 + 400 * iVariation
+    aSig butbp aNoise, iCenter, 420
+    kEnv expseg 1, max(0.03, p3), 0.001
+    aSig = aSig * kEnv
+  endif
+  aSig = aSig * iAmp
+  aL, aR pan2 aSig, iPan
+  gaDryL = gaDryL + aL * 0.70
+  gaDryR = gaDryR + aR * 0.70
+  gaRevL = gaRevL + aL * iRev
+  gaRevR = gaRevR + aR * iRev
+endin
+
+instr 60
+  iAmp = p4
+  iPan = p5
+  iHP = p6
+  iLP = p7
+  iRev = p8
+  iMotion = p9
+  iVar = p10
+  iVariation = p11
+  iAtk = min(4 + iVariation, p3 * 0.35)
+  iRel = min(5 + iVariation, p3 * 0.40)
+  iSus = max(0.01, p3 - iAtk - iRel)
+  kEnv linseg 0, iAtk, 1, iSus, 1, iRel, 0
+  if iVar == 0 then
+    aNoise pinkish 1
+  elseif iVar == 1 then
+    aBase pinkish 0.85
+    kBreath oscili 0.28, 0.035 + iVariation * 0.004, giSine
+    aNoise = aBase * (0.72 + kBreath)
+  elseif iVar == 2 then
+    aBase rand 0.65
+    aNoise butlp aBase, 1800 + 240 * iVariation
+  elseif iVar == 3 then
+    aBase pinkish 0.85
+    kGrain oscili 0.35, 0.21 + iVariation * 0.03, giTri
+    aNoise = aBase * (0.70 + kGrain)
+  else
+    aBase pinkish 0.72
+    aHum oscili 0.12, 57 + iVariation, giSine
+    aNoise = aBase + aHum
+  endif
+  aSig buthp aNoise, iHP
+  aSig butlp aSig, iLP
+  kPan oscili 0.11 + iMotion * 0.08, 0.011 + iMotion * 0.018, giSine
+  aSig = aSig * iAmp * kEnv
+  aL, aR pan2 aSig, max(0.05, min(0.95, iPan + kPan))
+  gaDryL = gaDryL + aL * 0.60
+  gaDryR = gaDryR + aR * 0.60
+  gaRevL = gaRevL + aL * iRev
+  gaRevR = gaRevR + aR * iRev
+endin
+
+instr 900
+  iFeedback = p4
+  iCutoff = p5
+  iDelay = p6
+  iDelayFeedback = p7
+  iWet = p8
+  iGain = p9
+  aDelL vdelay3 gaDelayL + gaDelayR * iDelayFeedback * 0.25, iDelay * 1000, 1800
+  aDelR vdelay3 gaDelayR + gaDelayL * iDelayFeedback * 0.25, iDelay * 1130, 2200
+  aRevL, aRevR reverbsc gaRevL + aDelL * 0.35, gaRevR + aDelR * 0.35, iFeedback, iCutoff
+  aMixL = gaDryL + aDelL * 0.42 + aRevL * iWet
+  aMixR = gaDryR + aDelR * 0.42 + aRevR * iWet
+  aMixL buthp aMixL, 23
+  aMixR buthp aMixR, 23
+  aMixL dcblock2 aMixL
+  aMixR dcblock2 aMixR
+  aOutL = tanh(aMixL * iGain * 1.15) / 1.15
+  aOutR = tanh(aMixR * iGain * 1.15) / 1.15
+  outs aOutL, aOutR
+  clear gaDryL, gaDryR, gaRevL, gaRevR, gaDelayL, gaDelayR
+endin
+
+</CsInstruments>
+<CsScore>
+__SCORE_EVENTS__
+</CsScore>
+</CsoundSynthesizer>

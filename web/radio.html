@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Rain Radio</title>
+<style>
+  :root {
+    --night: #242933;
+    --polar: #2e3440;
+    --panel: rgba(59, 66, 82, .58);
+    --line: rgba(136, 192, 208, .20);
+    --snow: #eceff4;
+    --text: #d8dee9;
+    --dim: #8f9aaa;
+    --frost: #88c0d0;
+    --frost-deep: #5e81ac;
+    --aurora: #a3be8c;
+    --violet: #b48ead;
+    --sun: #ebcb8b;
+    --danger: #bf616a;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { min-height: 100%; }
+  body {
+    margin: 0;
+    overflow-x: hidden;
+    background:
+      radial-gradient(circle at 50% -20%, rgba(94,129,172,.22), transparent 44rem),
+      linear-gradient(155deg, var(--night), var(--polar) 48%, #292f3b);
+    color: var(--text);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 15px;
+  }
+
+  .sky, .sky::before, .sky::after {
+    position: fixed;
+    inset: -24%;
+    pointer-events: none;
+    content: "";
+    filter: blur(54px);
+    opacity: .26;
+    transform-origin: center;
+  }
+  .sky {
+    background: radial-gradient(ellipse at 28% 38%, rgba(136,192,208,.34), transparent 34%);
+    animation: drift-a 26s ease-in-out infinite alternate;
+  }
+  .sky::before {
+    background: radial-gradient(ellipse at 68% 40%, rgba(180,142,173,.25), transparent 31%);
+    animation: drift-b 32s ease-in-out infinite alternate;
+  }
+  .sky::after {
+    background: radial-gradient(ellipse at 55% 72%, rgba(163,190,140,.17), transparent 28%);
+    animation: drift-c 38s ease-in-out infinite alternate;
+  }
+  @keyframes drift-a { to { transform: translate(7%, 5%) rotate(5deg) scale(1.08); } }
+  @keyframes drift-b { to { transform: translate(-8%, 4%) rotate(-7deg) scale(1.12); } }
+  @keyframes drift-c { to { transform: translate(3%, -7%) rotate(4deg) scale(1.06); } }
+
+  main {
+    position: relative;
+    z-index: 1;
+    width: min(92vw, 660px);
+    min-height: 100vh;
+    margin: 0 auto;
+    display: grid;
+    align-content: center;
+    gap: 1.6rem;
+    padding: 3rem 0;
+  }
+
+  header { text-align: center; }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    color: var(--dim);
+    font-size: .72rem;
+    font-weight: 650;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+  }
+  .live-dot {
+    width: .48rem;
+    height: .48rem;
+    border-radius: 50%;
+    background: var(--aurora);
+    box-shadow: 0 0 0 .28rem rgba(163,190,140,.08), 0 0 1rem rgba(163,190,140,.42);
+  }
+  .live-dot.off { background: var(--dim); box-shadow: none; }
+  h1 {
+    margin: .65rem 0 .18rem;
+    color: var(--snow);
+    font-size: clamp(2.1rem, 8vw, 3.45rem);
+    font-weight: 330;
+    letter-spacing: -.045em;
+  }
+  .subtitle {
+    margin: 0;
+    color: var(--dim);
+    font-size: .88rem;
+    letter-spacing: .035em;
+  }
+
+  .station {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(1.25rem, 4vw, 2rem);
+    border: 1px solid var(--line);
+    border-radius: 1.4rem;
+    background: linear-gradient(150deg, rgba(59,66,82,.66), rgba(46,52,64,.48));
+    box-shadow: 0 1.8rem 5rem rgba(15, 19, 27, .28), inset 0 1px rgba(236,239,244,.035);
+    backdrop-filter: blur(18px);
+  }
+  .station::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(115deg, transparent 20%, rgba(236,239,244,.025), transparent 72%);
+  }
+
+  .now {
+    position: relative;
+    z-index: 1;
+    min-height: 5.35rem;
+    text-align: center;
+  }
+  .kicker {
+    color: var(--frost);
+    font-size: .67rem;
+    font-weight: 720;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+  }
+  #trackTitle {
+    margin: .55rem 0 .25rem;
+    color: var(--snow);
+    font-size: clamp(1.25rem, 4vw, 1.65rem);
+    font-weight: 480;
+    letter-spacing: -.02em;
+  }
+  #trackDetail {
+    min-height: 1.25rem;
+    color: var(--dim);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .72rem;
+  }
+
+  .transport {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 3rem 1fr 3rem;
+    align-items: center;
+    gap: 1.1rem;
+    margin: 1.5rem auto 1.35rem;
+    width: min(100%, 24rem);
+  }
+  button {
+    appearance: none;
+    border: 0;
+    font: inherit;
+    cursor: pointer;
+  }
+  .minor {
+    width: 3rem;
+    height: 3rem;
+    border: 1px solid rgba(136,192,208,.16);
+    border-radius: 50%;
+    background: rgba(36,41,51,.32);
+    color: var(--dim);
+    font-size: 1.05rem;
+    transition: color .2s, border-color .2s, background .2s, transform .2s;
+  }
+  .minor:hover, .minor:focus-visible {
+    color: var(--frost);
+    border-color: rgba(136,192,208,.48);
+    background: rgba(94,129,172,.15);
+    outline: none;
+  }
+  .minor:active { transform: scale(.95); }
+  .minor[disabled] { cursor: default; opacity: .3; }
+  .play-shell {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 6.65rem;
+    height: 6.65rem;
+    margin: auto;
+  }
+  .play-shell::before, .play-shell::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px solid rgba(136,192,208,.16);
+    border-radius: 50%;
+    transition: transform .8s, opacity .8s;
+  }
+  .playing .play-shell::before { animation: breathe 3.6s ease-out infinite; }
+  .playing .play-shell::after { animation: breathe 3.6s 1.8s ease-out infinite; }
+  @keyframes breathe { to { transform: scale(1.34); opacity: 0; } }
+  #toggle {
+    position: relative;
+    z-index: 1;
+    width: 5.15rem;
+    height: 5.15rem;
+    border: 1px solid rgba(136,192,208,.36);
+    border-radius: 50%;
+    background: linear-gradient(145deg, rgba(136,192,208,.16), rgba(94,129,172,.12));
+    color: var(--snow);
+    box-shadow: 0 .7rem 2rem rgba(18,23,32,.30), inset 0 1px rgba(236,239,244,.10);
+    font-size: 1.45rem;
+    line-height: 1;
+    transition: transform .2s, border-color .2s, background .2s;
+  }
+  #toggle:hover, #toggle:focus-visible {
+    transform: scale(1.045);
+    border-color: rgba(136,192,208,.7);
+    background: linear-gradient(145deg, rgba(136,192,208,.24), rgba(94,129,172,.18));
+    outline: none;
+  }
+  #toggle:active { transform: scale(.97); }
+
+  .timeline {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 2.7rem 1fr 2.7rem;
+    align-items: center;
+    gap: .75rem;
+    color: var(--dim);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .66rem;
+  }
+  .timeline span:last-child { text-align: right; }
+  .rail {
+    height: 2px;
+    overflow: hidden;
+    border-radius: 2px;
+    background: rgba(143,154,170,.16);
+  }
+  #progress {
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--frost-deep), var(--frost), var(--aurora));
+    transition: width .35s linear;
+  }
+
+  .signal {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: .5rem;
+    min-height: 2rem;
+    margin-top: 1.25rem;
+  }
+  .chip {
+    padding: .34rem .58rem;
+    border: 1px solid rgba(136,192,208,.12);
+    border-radius: 999px;
+    background: rgba(36,41,51,.22);
+    color: var(--dim);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .64rem;
+    letter-spacing: .02em;
+  }
+
+  .mood {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: .5rem;
+    margin-top: 1.2rem;
+  }
+  .mood-item { text-align: center; }
+  .mood-item span {
+    display: block;
+    margin-bottom: .42rem;
+    color: var(--dim);
+    font-size: .58rem;
+    letter-spacing: .055em;
+    text-transform: uppercase;
+  }
+  .mood-rail {
+    height: 3px;
+    overflow: hidden;
+    border-radius: 2px;
+    background: rgba(143,154,170,.12);
+  }
+  .mood-rail i {
+    display: block;
+    width: 50%;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--frost-deep);
+    transition: width 1.1s ease;
+  }
+  .mood-item:nth-child(2) i { background: var(--frost); }
+  .mood-item:nth-child(3) i { background: var(--violet); }
+  .mood-item:nth-child(4) i { background: var(--sun); }
+  .mood-item:nth-child(5) i { background: var(--aurora); }
+
+  .footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .7rem;
+    color: var(--dim);
+    font-size: .7rem;
+  }
+  .footer b { color: var(--text); font-weight: 560; }
+  .divider { opacity: .35; }
+
+  #voiceOverlay {
+    position: fixed;
+    z-index: 5;
+    left: 50%;
+    bottom: 1.4rem;
+    width: min(90vw, 34rem);
+    padding: .82rem 1rem;
+    border: 1px solid rgba(235,203,139,.26);
+    border-radius: .9rem;
+    background: rgba(36,41,51,.88);
+    color: var(--snow);
+    box-shadow: 0 1rem 3rem rgba(10,13,19,.35);
+    backdrop-filter: blur(14px);
+    text-align: center;
+    font-size: .82rem;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, 1rem);
+    transition: opacity .35s, transform .35s;
+  }
+  #voiceOverlay::before {
+    content: "RAIN · В ЭФИРЕ";
+    display: block;
+    margin-bottom: .26rem;
+    color: var(--sun);
+    font-size: .58rem;
+    font-weight: 720;
+    letter-spacing: .14em;
+  }
+  #voiceOverlay.show { opacity: 1; transform: translate(-50%, 0); }
+  #status[aria-busy="true"] { color: var(--frost); }
+  #status.error { color: var(--danger); }
+  audio { display: none; }
+
+  @media (max-width: 520px) {
+    main { width: min(94vw, 660px); padding: 1.5rem 0 2.5rem; gap: 1.1rem; }
+    .station { padding: 1.2rem .95rem; border-radius: 1.15rem; }
+    .transport { gap: .6rem; margin-top: 1.1rem; }
+    .play-shell { width: 6rem; height: 6rem; }
+    #toggle { width: 4.8rem; height: 4.8rem; }
+    .mood-item span { font-size: .52rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; scroll-behavior: auto !important; }
+    .sky { opacity: .16; }
+  }
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"></div>
+<main id="app">
+  <header>
+    <div class="eyebrow"><span class="live-dot off" id="liveDot"></span><span id="airState">единый эфир</span></div>
+    <h1>Rain Radio</h1>
+    <p class="subtitle">автономный ambient · музыка и голос Rain</p>
+  </header>
+
+  <section class="station" aria-label="Радиоплеер">
+    <div class="now">
+      <div class="kicker">сейчас в эфире</div>
+      <div id="trackTitle">тишина перед первым звуком</div>
+      <div id="trackDetail">ambientgen v2 · csound</div>
+    </div>
+
+    <div class="transport">
+      <button class="minor" id="back" type="button" title="К началу" aria-label="К началу" disabled>↶</button>
+      <div class="play-shell">
+        <button id="toggle" type="button" title="Слушать" aria-label="Слушать">▶</button>
+      </div>
+      <button class="minor" id="next" type="button" title="Следующий трек" aria-label="Следующий трек" disabled>→</button>
+    </div>
+
+    <div class="timeline">
+      <span id="elapsed">0:00</span>
+      <div class="rail"><div id="progress"></div></div>
+      <span id="duration">—:—</span>
+    </div>
+
+    <div class="signal" id="signal" aria-label="Параметры композиции">
+      <span class="chip">offline generative</span>
+      <span class="chip">48 kHz</span>
+      <span class="chip">stereo</span>
+    </div>
+
+    <div class="mood" aria-label="Настроение, выбранное Rain">
+      <div class="mood-item"><span>энергия</span><div class="mood-rail"><i data-axis="energy"></i></div></div>
+      <div class="mood-item"><span>свет</span><div class="mood-rail"><i data-axis="brightness"></i></div></div>
+      <div class="mood-item"><span>плотность</span><div class="mood-rail"><i data-axis="density"></i></div></div>
+      <div class="mood-item"><span>сбой</span><div class="mood-rail"><i data-axis="glitch"></i></div></div>
+      <div class="mood-item"><span>тепло</span><div class="mood-rail"><i data-axis="warmth"></i></div></div>
+    </div>
+  </section>
+
+  <div class="footer" aria-live="polite">
+    <span id="status">готово к подключению</span>
+    <span class="divider">·</span>
+    <span><b id="listeners">0</b> слушателей</span>
+  </div>
+</main>
+
+<div id="voiceOverlay" role="status" aria-live="assertive"></div>
+<audio id="radio" preload="none"><source src="/static/lofi-loop.mp3" type="audio/mpeg"></audio>
+
+<script>
+(() => {
+  'use strict';
+
+  const $ = id => document.getElementById(id);
+  const app = $('app');
+  const radio = $('radio');
+  const audio = radio;
+  const toggle = $('toggle');
+  const next = $('next');
+  const back = $('back');
+  const status = $('status');
+  const title = $('trackTitle');
+  const detail = $('trackDetail');
+  const signal = $('signal');
+  const progress = $('progress');
+  const elapsed = $('elapsed');
+  const duration = $('duration');
+  const listeners = $('listeners');
+  const liveDot = $('liveDot');
+  const airState = $('airState');
+  const voiceOverlay = $('voiceOverlay');
+
+  audio.volume = .72;
+  const normalVolume = .72;
+  const duckedVolume = .18;
+  let playing = false;
+  let loading = false;
+  let currentTrack = '';
+  let trackRetryTimer = 0;
+  let trackErrorCount = 0;
+  let heartbeatTimer = 0;
+  let sayTimer = 0;
+  let saySeq = 0;
+  let sayReady = false;
+  let speaking = false;
+  const voiceQueue = [];
+  const sessionId = (self.crypto && crypto.randomUUID)
+    ? crypto.randomUUID()
+    : 'rr-' + Date.now().toString(36) + Math.random().toString(36).slice(2);
+
+  function cookie(name) {
+    const prefix = name + '=';
+    for (const part of document.cookie.split(';')) {
+      const clean = part.trim();
+      if (clean.startsWith(prefix)) return decodeURIComponent(clean.slice(prefix.length));
+    }
+    return '';
+  }
+
+  function setStatus(text, busy = false, error = false) {
+    status.textContent = text;
+    status.setAttribute('aria-busy', busy ? 'true' : 'false');
+    status.classList.toggle('error', error);
+  }
+
+  function fmt(value) {
+    if (!Number.isFinite(value) || value < 0) return '—:—';
+    const total = Math.floor(value);
+    return Math.floor(total / 60) + ':' + String(total % 60).padStart(2, '0');
+  }
+
+  function human(value) {
+    return String(value || '').replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  function setMood(meta) {
+    const mood = meta && meta.mood && (meta.mood.requested || meta.mood.target);
+    for (const bar of document.querySelectorAll('[data-axis]')) {
+      const value = mood && Number(mood[bar.dataset.axis]);
+      bar.style.width = ((Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : .5) * 100) + '%';
+    }
+  }
+
+  function renderMeta(data) {
+    const meta = data.meta || {};
+    const signature = meta.signature || {};
+    title.textContent = meta.title || human(data.name.replace(/\.mp3$/i, '')) || 'новая композиция';
+    const tonal = [meta.key, meta.mode].filter(Boolean).join(' ');
+    detail.textContent = [tonal, human(signature.form || meta.style), human(signature.palette_family || meta.microstyle)]
+      .filter(Boolean).join(' · ') || 'ambientgen v2 · csound';
+    const chips = [
+      signature.form || meta.style,
+      signature.pulse_family,
+      signature.signature_event,
+    ].filter(Boolean).slice(0, 3);
+    signal.replaceChildren();
+    if (!chips.length) chips.push('offline generative', '48 kHz', 'stereo');
+    for (const value of chips) {
+      const chip = document.createElement('span');
+      chip.className = 'chip';
+      chip.textContent = human(value);
+      signal.appendChild(chip);
+    }
+    setMood(meta);
+    document.title = title.textContent + ' · Rain Radio';
+  }
+
+  async function json(url, options) {
+    const response = await fetch(url, {cache: 'no-store', credentials: 'same-origin', ...options});
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    return response.json();
+  }
+
+  async function loadTrack(autoplay) {
+    if (loading) return;
+    loading = true;
+    next.disabled = true;
+    setStatus('создаём пространство…', true);
+    try {
+      const query = currentTrack ? '?current=' + encodeURIComponent(currentTrack) : '';
+      const data = await json('/next-track' + query);
+      if (!data.url) throw new Error('пул пока пуст');
+      currentTrack = data.name || data.url.split('/').pop();
+      radio.src = data.url;
+      radio.load();
+      renderMeta(data);
+      back.disabled = false;
+      next.disabled = false;
+      if (autoplay) {
+        await radio.play();
+        onPlaying();
+      } else {
+        setStatus('готово');
+      }
+    } catch (error) {
+      playing = false;
+      stopLiveLoops();
+      sayReady = false;
+      voiceQueue.length = 0;
+      app.classList.remove('playing');
+      toggle.textContent = '▶';
+      toggle.setAttribute('aria-label', 'Слушать');
+      setStatus(error && error.message === 'пул пока пуст' ? error.message : 'эфир временно недоступен', false, true);
+    } finally {
+      loading = false;
+      next.disabled = !currentTrack;
+    }
+  }
+
+  function onPlaying() {
+    clearTimeout(trackRetryTimer);
+    trackRetryTimer = 0;
+    trackErrorCount = 0;
+    playing = true;
+    app.classList.add('playing');
+    toggle.textContent = 'Ⅱ';
+    toggle.setAttribute('aria-label', 'Пауза');
+    liveDot.classList.remove('off');
+    airState.textContent = 'в эфире';
+    setStatus('слушаем');
+    startLiveLoops();
+  }
+
+  function pause() {
+    radio.pause();
+    clearTimeout(trackRetryTimer);
+    trackRetryTimer = 0;
+    trackErrorCount = 0;
+    playing = false;
+    sayReady = false;
+    voiceQueue.length = 0;
+    app.classList.remove('playing');
+    toggle.textContent = '▶';
+    toggle.setAttribute('aria-label', 'Слушать');
+    liveDot.classList.add('off');
+    airState.textContent = 'единый эфир';
+    setStatus('пауза');
+    stopLiveLoops();
+  }
+
+  toggle.addEventListener('click', async () => {
+    if (playing) {
+      pause();
+      return;
+    }
+    try {
+      await initSay();
+      if (!currentTrack) await loadTrack(true);
+      else {
+        await radio.play();
+        onPlaying();
+      }
+    } catch (error) {
+      setStatus('нажмите ещё раз для запуска', false, true);
+    }
+  });
+
+  next.addEventListener('click', async () => {
+    const resume = playing;
+    radio.pause();
+    playing = false;
+    await loadTrack(resume);
+  });
+
+  back.addEventListener('click', () => {
+    if (Number.isFinite(radio.duration)) radio.currentTime = 0;
+  });
+
+  radio.addEventListener('ended', () => {
+    if (playing) loadTrack(true);
+  });
+  radio.addEventListener('error', () => {
+    if (!currentTrack || !playing || loading) return;
+    trackErrorCount += 1;
+    if (trackErrorCount > 4) {
+      pause();
+      setStatus('эфир временно недоступен', false, true);
+      return;
+    }
+    clearTimeout(trackRetryTimer);
+    const delay = Math.min(8000, 500 * (2 ** (trackErrorCount - 1)));
+    setStatus('переподключаемся…', true);
+    trackRetryTimer = setTimeout(() => {
+      trackRetryTimer = 0;
+      if (playing && !loading) loadTrack(true);
+    }, delay);
+  });
+  radio.addEventListener('timeupdate', () => {
+    const percent = radio.duration ? Math.min(100, radio.currentTime / radio.duration * 100) : 0;
+    progress.style.width = percent + '%';
+    elapsed.textContent = fmt(radio.currentTime);
+    duration.textContent = fmt(radio.duration);
+  });
+
+  async function heartbeat() {
+    if (!playing) return;
+    const token = cookie('rr_listener_token');
+    if (!token) return;
+    try {
+      const data = await json('/listener-ping?id=' + encodeURIComponent(sessionId), {
+        method: 'POST',
+        headers: {'X-Rain-Radio-Token': token},
+        body: '',
+      });
+      listeners.textContent = String(data.listeners || 0);
+    } catch (_) {}
+  }
+
+  async function refreshListeners() {
+    try {
+      const data = await json('/listener-status');
+      listeners.textContent = String(data.listeners || 0);
+    } catch (_) {}
+  }
+
+  async function initSay() {
+    if (sayReady) return;
+    const response = await fetch('/say-feed', {cache: 'no-store', credentials: 'same-origin'});
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const data = await response.json();
+    // Start live: never replay persisted history.
+    saySeq = Number(data.latest || 0);
+    sayReady = true;
+  }
+
+  async function pollSay() {
+    if (!playing) return;
+    if (!sayReady) await initSay();
+    try {
+      const data = await json('/say-feed?after=' + saySeq);
+      const clips = Array.isArray(data.clips) ? data.clips : [];
+      for (const clip of clips) {
+        saySeq = Math.max(saySeq, Number(clip.seq || 0));
+        voiceQueue.push(clip);
+      }
+      if (!speaking) playVoice();
+    } catch (_) {}
+  }
+
+  async function playVoice() {
+    const clip = voiceQueue.shift();
+    if (!clip) return;
+    speaking = true;
+    voiceOverlay.textContent = String(clip.text || '');
+    voiceOverlay.classList.add('show');
+    audio.volume = duckedVolume;
+    const voice = new Audio(clip.url);
+    const done = () => {
+      audio.volume = normalVolume;
+      voiceOverlay.classList.remove('show');
+      speaking = false;
+      if (voiceQueue.length) setTimeout(playVoice, 180);
+    };
+    voice.addEventListener('ended', done, {once: true});
+    voice.addEventListener('error', done, {once: true});
+    try { await voice.play(); } catch (_) { done(); }
+  }
+
+  function startLiveLoops() {
+    stopLiveLoops();
+    heartbeat();
+    pollSay();
+    heartbeatTimer = setInterval(heartbeat, 5000);
+    sayTimer = setInterval(pollSay, 1400);
+  }
+
+  function stopLiveLoops() {
+    clearInterval(heartbeatTimer);
+    clearInterval(sayTimer);
+    heartbeatTimer = 0;
+    sayTimer = 0;
+  }
+
+  refreshListeners();
+  setInterval(refreshListeners, 10000);
+})();
+</script>
+</body>
+</html>
